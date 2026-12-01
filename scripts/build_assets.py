@@ -619,6 +619,142 @@ def card_open_gebra():
     write("cards/open-gebra.svg", svg(W, H, "Open Gebra — an all-in-one interactive math suite: graphing, geometry, 3D, CAS and AI worksheets in one workspace", body))
 
 
+def card_image_studio():
+    """Full-width card: copy on the left, the studio's gallery on the right,
+    where a new image renders into the first tile, then the loop repeats."""
+    W, H = 880, 260
+    accent = "#FB923C"
+    gx, gy, gw, gh = 452, 20, 408, 220  # app panel
+    tw, th, gap = 88, 54, 8  # gallery tiles
+    gx0, gy0 = gx + 16, gy + 74
+
+    def tile_xy(i):
+        return gx0 + (i % 4) * (tw + gap), gy0 + (i // 4) * (th + gap)
+
+    # (sky top, sky bottom, hill, sun, badge) for tiles 1-7; tile 0 is the new render
+    palettes = [
+        ("#0EA5E9", "#A5F3FC", "#0F766E", "#FEF3C7", None),
+        ("#4C1D95", "#DB2777", "#1E1B4B", "#FDE68A", "4×"),
+        ("#14532D", "#86EFAC", "#052E16", "#ECFCCB", None),
+        ("#7C2D12", "#FDBA74", "#431407", "#FFF7ED", None),
+        ("#1E3A8A", "#93C5FD", "#1E293B", "#F8FAFC", "LUT"),
+        ("#831843", "#F9A8D4", "#500724", "#FCE7F3", None),
+        ("#0F172A", "#334155", "#020617", "#E2E8F0", None),
+    ]
+    defs, tiles = [], []
+    for i in range(8):
+        x, y = tile_xy(i)
+        defs.append(f'<clipPath id="t{i}"><rect x="{x}" y="{y}" width="{tw}" height="{th}" rx="6"/></clipPath>')
+    for i, (top, bot, hill, sun, badge) in enumerate(palettes, start=1):
+        x, y = tile_xy(i)
+        defs.append(f'<linearGradient id="s{i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bot}"/></linearGradient>')
+        k = (i * 37) % 10 / 10  # vary the landscape per tile
+        sx, sy = x + tw * (.25 + .5 * k), y + th * (.3 + .1 * (i % 3))
+        h1, h2, h3 = y + th * (.62 + .1 * k), y + th * (.42 + .12 * (1 - k)), y + th * (.66 - .08 * k)
+        stars = ""
+        if i == 7:  # night: a moon and a few stars
+            stars = "".join(f'<circle cx="{x + px}" cy="{y + py}" r=".9" fill="#E2E8F0"/>' for px, py in ((12, 9), (30, 18), (52, 7), (74, 15), (20, 26)))
+        tiles.append(
+            f'<g clip-path="url(#t{i})"><rect x="{x}" y="{y}" width="{tw}" height="{th}" fill="url(#s{i})"/>{stars}'
+            f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="{6 + i % 3}" fill="{sun}" fill-opacity=".9"/>'
+            f'<path d="M{x} {h1:.1f}Q{x + tw * .3:.1f} {h2:.1f} {x + tw * .55:.1f} {h3:.1f}T{x + tw} {y + th * .58:.1f}V{y + th}H{x}z" fill="{hill}"/>'
+            f'<path d="M{x} {y + th * .82:.1f}Q{x + tw * .5:.1f} {y + th * .7:.1f} {x + tw} {y + th * .86:.1f}V{y + th}H{x}z" fill="{hill}" fill-opacity=".7"/></g>'
+        )
+        if badge:
+            bw = len(badge) * 6.6 + 10
+            tiles.append(
+                f'<rect x="{x + tw - bw - 4:.1f}" y="{y + 4}" width="{bw:.1f}" height="14" rx="7" fill="{BG}" fill-opacity=".8"/>'
+                f'<text x="{x + tw - bw / 2 - 4:.1f}" y="{y + 14}" text-anchor="middle" class="mono" font-size="9.5" fill="{TEXT}">{badge}</text>'
+            )
+
+    # tile 0: "a lighthouse at dusk", rendered in place of a shimmering placeholder
+    x, y = tile_xy(0)
+    lx, hz = x + 24, y + th * .66  # lighthouse x, horizon
+    defs.append(f'<linearGradient id="s0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312E81"/><stop offset=".7" stop-color="{accent}"/></linearGradient>')
+    defs.append(f'<linearGradient id="shim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{accent}" stop-opacity="0"/><stop offset=".5" stop-color="{accent}" stop-opacity=".22"/><stop offset="1" stop-color="{accent}" stop-opacity="0"/></linearGradient>')
+    new_img = f"""<g class="img"><g clip-path="url(#t0)">
+<rect x="{x}" y="{y}" width="{tw}" height="{th}" fill="url(#s0)"/>
+<circle cx="{x + 62}" cy="{hz:.1f}" r="11" fill="#FDE68A" fill-opacity=".9"/>
+<rect x="{x}" y="{hz:.1f}" width="{tw}" height="{th * .34:.1f}" fill="#1E1B4B"/>
+<path d="M{x + 50} {hz + 5:.1f}h24M{x + 56} {hz + 10:.1f}h12" stroke="#FDE68A" stroke-opacity=".5" stroke-linecap="round"/>
+<path d="M{lx + 2} {y + 14}L{lx + 90} {y + 2}V{y + 26}z" fill="#FEF3C7" class="beam"/>
+<path d="M{lx - 3} {hz:.1f}L{lx - 1} {y + 18}h6L{lx + 7} {hz:.1f}z" fill="#F8FAFC"/>
+<path d="M{lx - 2.3} {y + 30}h8.6l.4 5h-9.4z" fill="#DC2626"/>
+<rect x="{lx - 1.5}" y="{y + 11}" width="7" height="7" rx="1" fill="#FDE68A"/>
+<path d="M{lx - 3} {y + 11}l5-4 5 4z" fill="#1E1B4B"/>
+<path d="M{x} {y + th}V{hz + 4:.1f}q10-5 18-2t14 0 6 8z" fill="#0F0D2E"/></g>
+<rect x="{x + tw - 42}" y="{y + th - 18}" width="38" height="14" rx="7" fill="{BG}" fill-opacity=".85"/>
+<text x="{x + tw - 23}" y="{y + th - 8}" text-anchor="middle" class="mono" font-size="9.5" fill="{GREEN}">$0.04</text></g>"""
+    placeholder = f"""<g class="ph">
+<rect x="{x + .5}" y="{y + .5}" width="{tw - 1}" height="{th - 1}" rx="6" fill="{BG}" stroke="{accent}" stroke-opacity=".6" stroke-dasharray="3 3"/>
+<g clip-path="url(#t0)"><rect x="{x}" y="{y}" width="{tw}" height="{th}" fill="url(#shim)" class="shim"/></g>
+<text x="{x + tw / 2}" y="{y + 25}" text-anchor="middle" class="mono" font-size="9.5" fill="{MUTED}">rendering…</text>
+<rect x="{x + 14}" y="{y + 34}" width="{tw - 28}" height="3" rx="1.5" fill="{BORDER}"/>
+<rect x="{x + 14}" y="{y + 34}" width="{tw - 28}" height="3" rx="1.5" fill="{accent}" class="bar"/></g>"""
+
+    chips = ["Rust", "Tauri 2", "macOS", "Windows 11", "Real-ESRGAN"]
+    chip_svg, cx = [], 24
+    for c in chips:
+        w = len(c) * 7.4 + 18
+        chip_svg.append(
+            f'<rect x="{cx + .5}" y="206.5" width="{w:.0f}" height="22" rx="11" fill="{SURFACE}" stroke="{BORDER}"/>'
+            f'<text x="{cx + w / 2 + .5:.1f}" y="221.5" text-anchor="middle" class="mono" font-size="11" fill="{MUTED}">{c}</text>'
+        )
+        cx += w + 6
+
+    badge = "new · desktop"
+    bw = len(badge) * 6.9 + 30
+    body = f"""
+<defs>{GRAD_DEFS}
+<clipPath id="pv"><rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="12"/></clipPath>
+<linearGradient id="topline" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{accent}" stop-opacity="0"/><stop offset=".5" stop-color="{accent}"/><stop offset="1" stop-color="{accent}" stop-opacity="0"/>
+<animateTransform attributeName="gradientTransform" type="translate" values="-1 0;1 0" dur="4s" repeatCount="indefinite"/></linearGradient>
+<linearGradient id="is" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{accent}"/><stop offset="1" stop-color="{PINK}"/></linearGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="50"/></filter>
+{''.join(defs)}
+</defs>
+<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="15.5" fill="{BG}" stroke="{BORDER}"/>
+<circle cx="200" cy="40" r="90" fill="{accent}" fill-opacity=".12" filter="url(#blur)"/>
+<rect x="16" y=".5" width="{W - 32}" height="1.5" fill="url(#topline)"/>
+
+<rect x="24" y="24" width="44" height="44" rx="11" fill="{accent}" fill-opacity=".16" stroke="{accent}" stroke-opacity=".45"/>
+{koboyo("gallery", 30, 30, 32, 32, accent)}
+<text x="82" y="44" class="sans" font-size="24" font-weight="800" letter-spacing="-.4" fill="{TEXT}">Image <tspan fill="url(#is)">Studio</tspan></text>
+<text x="82" y="64" class="sans" font-size="13" fill="{MUTED}">A desktop studio for AI images</text>
+<rect x="{gx - 20.5 - bw:.1f}" y="24.5" width="{bw:.0f}" height="22" rx="11" fill="{accent}" fill-opacity=".14" stroke="{accent}" stroke-opacity=".5"/>
+<circle cx="{gx - 6 - bw:.1f}" cy="35.5" r="3.5" fill="{GREEN}"/><circle cx="{gx - 6 - bw:.1f}" cy="35.5" r="3.5" fill="{GREEN}" class="pulse"/>
+<text x="{gx + 3 - bw:.1f}" y="39.5" class="mono" font-size="11" fill="{TEXT}">{badge}</text>
+
+<text x="24" y="110" class="sans" font-size="15" fill="{TEXT}">Make, edit and organise AI images in one native</text>
+<text x="24" y="131" class="sans" font-size="15" fill="{TEXT}">window — <tspan fill="{accent}" font-weight="700">Rust + Tauri</tspan>, no runtime to install.</text>
+<text x="24" y="166" class="mono" font-size="11.5" fill="{MUTED}"><tspan fill="{GREEN}">✓</tspan> any model   <tspan fill="{GREEN}">✓</tspan> local upscaler   <tspan fill="{GREEN}">✓</tspan> cost per image</text>
+<text x="24" y="190" class="mono" font-size="11.5" fill="{accent}">github.com/MohamedWaelBishr/image-studio-desktop ↗</text>
+{''.join(chip_svg)}
+
+<rect x="{gx + .5}" y="{gy + .5}" width="{gw - 1}" height="{gh - 1}" rx="12" fill="{SURFACE}" stroke="{BORDER}"/>
+<g clip-path="url(#pv)">
+  <circle cx="{gx + 18}" cy="{gy + 18}" r="4" fill="#FF5F57"/><circle cx="{gx + 30}" cy="{gy + 18}" r="4" fill="#FEBC2E"/><circle cx="{gx + 42}" cy="{gy + 18}" r="4" fill="#28C840"/>
+  <text x="{gx + 56}" y="{gy + 22}" class="mono" font-size="11" fill="{MUTED}">Image Studio / Gallery</text>
+  <text x="{gx + gw - 16}" y="{gy + 22}" text-anchor="end" class="mono" font-size="11" fill="{accent}">$0.42 today</text>
+  <rect x="{gx + 16}" y="{gy + 34}" width="{gw - 32}" height="28" rx="8" fill="{BG}" stroke="{BORDER}"/>
+  <text x="{gx + 28}" y="{gy + 52}" class="mono" font-size="11" fill="{TEXT}"><tspan fill="{accent}">›</tspan> a lighthouse at dusk, 35mm film<tspan fill="{PINK}" class="blink">▍</tspan></text>
+  <text x="{gx + gw - 28}" y="{gy + 52}" text-anchor="end" class="mono" font-size="10.5" fill="{accent}">generate ↵</text>
+  {''.join(tiles)}
+  {placeholder}
+  {new_img}
+  <text x="{gx + 16}" y="{gy + gh - 12}" class="mono" font-size="10.5" fill="{MUTED}">8 images · upscale 4× · LUT Studio</text>
+  <text x="{gx + gw - 16}" y="{gy + gh - 12}" text-anchor="end" class="mono" font-size="10.5" fill="{GREEN}">✓ backed up</text>
+</g>"""
+    css = (
+        ".ph{animation:ph 6s ease infinite}@keyframes ph{0%{opacity:0}6%,48%{opacity:1}56%,100%{opacity:0}}"
+        ".img{animation:img 6s ease infinite}@keyframes img{0%,48%{opacity:0}58%,90%{opacity:1}100%{opacity:0}}"
+        ".bar{transform-box:fill-box;transform-origin:left;animation:bar 6s cubic-bezier(.4,.1,.3,1) infinite}@keyframes bar{0%,6%{transform:scaleX(0)}48%,100%{transform:scaleX(1)}}"
+        ".shim{animation:shim 1.3s linear infinite}@keyframes shim{from{transform:translateX(-90px)}to{transform:translateX(90px)}}"
+        ".beam{animation:beam 2.4s ease-in-out infinite alternate}@keyframes beam{from{opacity:.15}to{opacity:.6}}"
+    )
+    write("cards/image-studio.svg", svg(W, H, "Image Studio — a desktop app for making, editing and organising AI images, with a Rust (Tauri) backend, for macOS and Windows 11", body, css))
+
+
 # ── stack ─────────────────────────────────────────────────────────────────
 VENDOR = OUT / "vendor"
 
@@ -810,6 +946,7 @@ if __name__ == "__main__":
     pipeline()
     stack()
     card_open_gebra()
+    card_image_studio()
     card_chronoflow()
     card_mocklyst()
     card_teacher()
