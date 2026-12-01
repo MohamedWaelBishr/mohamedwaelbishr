@@ -54,6 +54,10 @@
   <a href="https://github.com/MohamedWaelBishr/raycast-prompt-enhancer"><img src="assets/cards/raycast-prompt-enhancer.svg" width="50%" alt="Raycast Prompt Enhancer — rewrites weak prompts with an LLM from the launcher (source)" /></a><a href="https://github.com/MohamedWaelBishr/react-turbo-select"><img src="assets/cards/react-turbo-select.svg" width="50%" alt="react-turbo-select — themeable React select with single, multi and tag modes (source)" /></a>
 </p>
 
+<p align="center">
+  <a href="https://portfolio-mohamedwaelbishrs-projects.vercel.app"><img src="assets/cards/think-saas.svg" width="100%" alt="Think SaaS — an AI pipeline that debates and validates a SaaS idea, then generates the blueprint, flow maps and sprint-ready tickets (private beta)" /></a>
+</p>
+
 <p align="center"><sub>every card is a link · <a href="https://portfolio-mohamedwaelbishrs-projects.vercel.app">more on the portfolio →</a></sub></p>
 
 <img src="assets/headers/ship.svg" width="100%" alt="05 — How I ship" />

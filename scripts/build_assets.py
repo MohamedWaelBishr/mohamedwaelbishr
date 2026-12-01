@@ -619,12 +619,67 @@ def card_open_gebra():
     write("cards/open-gebra.svg", svg(W, H, "Open Gebra — an all-in-one interactive math suite: graphing, geometry, 3D, CAS and AI worksheets in one workspace", body))
 
 
+# full-width feature cards: copy on the left, an app window on the right
+FW, FH = 880, 260
+FX, FY, FPW, FPH = 452, 20, 408, 220  # app window
+
+
+def feature_card(slug, label, *, icon, accent, accent2, title, tagline, badge, lines, checks, link, chips, window, panel, defs="", css=""):
+    """title is (plain, highlighted); badge is (text, dot colour); window is
+    (title, right-hand status); panel is the window's content below its title bar."""
+    gx, gy, gw, gh = FX, FY, FPW, FPH
+    chip_svg, cx = [], 24
+    for c in chips:
+        w = len(c) * 7.4 + 18
+        chip_svg.append(
+            f'<rect x="{cx + .5}" y="206.5" width="{w:.0f}" height="22" rx="11" fill="{SURFACE}" stroke="{BORDER}"/>'
+            f'<text x="{cx + w / 2 + .5:.1f}" y="221.5" text-anchor="middle" class="mono" font-size="11" fill="{MUTED}">{esc(c)}</text>'
+        )
+        cx += w + 6
+    ticks = "   ".join(f'<tspan fill="{GREEN}">✓</tspan> {esc(c)}' for c in checks)
+    btext, bdot = badge
+    bw = len(btext) * 6.9 + 30
+    body = f"""
+<defs>{GRAD_DEFS}
+<clipPath id="pv"><rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="12"/></clipPath>
+<linearGradient id="topline" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{accent}" stop-opacity="0"/><stop offset=".5" stop-color="{accent}"/><stop offset="1" stop-color="{accent}" stop-opacity="0"/>
+<animateTransform attributeName="gradientTransform" type="translate" values="-1 0;1 0" dur="4s" repeatCount="indefinite"/></linearGradient>
+<linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{accent}"/><stop offset="1" stop-color="{accent2}"/></linearGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="50"/></filter>
+{defs}
+</defs>
+<rect x=".5" y=".5" width="{FW - 1}" height="{FH - 1}" rx="15.5" fill="{BG}" stroke="{BORDER}"/>
+<circle cx="200" cy="40" r="90" fill="{accent}" fill-opacity=".12" filter="url(#blur)"/>
+<rect x="16" y=".5" width="{FW - 32}" height="1.5" fill="url(#topline)"/>
+
+<rect x="24" y="24" width="44" height="44" rx="11" fill="{accent}" fill-opacity=".16" stroke="{accent}" stroke-opacity=".45"/>
+{koboyo(icon, 30, 30, 32, 32, accent)}
+<text x="82" y="44" class="sans" font-size="24" font-weight="800" letter-spacing="-.4" fill="{TEXT}">{esc(title[0])}<tspan fill="url(#hl)">{esc(title[1])}</tspan></text>
+<text x="82" y="64" class="sans" font-size="13" fill="{MUTED}">{esc(tagline)}</text>
+<rect x="{gx - 20.5 - bw:.1f}" y="24.5" width="{bw:.0f}" height="22" rx="11" fill="{accent}" fill-opacity=".14" stroke="{accent}" stroke-opacity=".5"/>
+<circle cx="{gx - 6 - bw:.1f}" cy="35.5" r="3.5" fill="{bdot}"/><circle cx="{gx - 6 - bw:.1f}" cy="35.5" r="3.5" fill="{bdot}" class="pulse"/>
+<text x="{gx + 3 - bw:.1f}" y="39.5" class="mono" font-size="11" fill="{TEXT}">{esc(btext)}</text>
+
+<text x="24" y="110" class="sans" font-size="15" fill="{TEXT}">{lines[0]}</text>
+<text x="24" y="131" class="sans" font-size="15" fill="{TEXT}">{lines[1]}</text>
+<text x="24" y="166" class="mono" font-size="11.5" fill="{MUTED}">{ticks}</text>
+<text x="24" y="190" class="mono" font-size="11.5" fill="{accent}">{esc(link)}</text>
+{''.join(chip_svg)}
+
+<rect x="{gx + .5}" y="{gy + .5}" width="{gw - 1}" height="{gh - 1}" rx="12" fill="{SURFACE}" stroke="{BORDER}"/>
+<g clip-path="url(#pv)">
+  <circle cx="{gx + 18}" cy="{gy + 18}" r="4" fill="#FF5F57"/><circle cx="{gx + 30}" cy="{gy + 18}" r="4" fill="#FEBC2E"/><circle cx="{gx + 42}" cy="{gy + 18}" r="4" fill="#28C840"/>
+  <text x="{gx + 56}" y="{gy + 22}" class="mono" font-size="11" fill="{MUTED}">{esc(window[0])}</text>
+  <text x="{gx + gw - 16}" y="{gy + 22}" text-anchor="end" class="mono" font-size="11" fill="{accent}">{esc(window[1])}</text>{panel}
+</g>"""
+    write(f"cards/{slug}.svg", svg(FW, FH, label, body, css))
+
+
 def card_image_studio():
     """Full-width card: copy on the left, the studio's gallery on the right,
     where a new image renders into the first tile, then the loop repeats."""
-    W, H = 880, 260
     accent = "#FB923C"
-    gx, gy, gw, gh = 452, 20, 408, 220  # app panel
+    gx, gy, gw, gh = FX, FY, FPW, FPH
     tw, th, gap = 88, 54, 8  # gallery tiles
     gx0, gy0 = gx + 16, gy + 74
 
@@ -692,50 +747,17 @@ def card_image_studio():
 <rect x="{x + 14}" y="{y + 34}" width="{tw - 28}" height="3" rx="1.5" fill="{BORDER}"/>
 <rect x="{x + 14}" y="{y + 34}" width="{tw - 28}" height="3" rx="1.5" fill="{accent}" class="bar"/></g>"""
 
-    chips = ["Rust", "Tauri 2", "macOS", "Windows 11", "Real-ESRGAN"]
-    chip_svg, cx = [], 24
-    for c in chips:
-        w = len(c) * 7.4 + 18
-        chip_svg.append(
-            f'<rect x="{cx + .5}" y="206.5" width="{w:.0f}" height="22" rx="11" fill="{SURFACE}" stroke="{BORDER}"/>'
-            f'<text x="{cx + w / 2 + .5:.1f}" y="221.5" text-anchor="middle" class="mono" font-size="11" fill="{MUTED}">{c}</text>'
-        )
-        cx += w + 6
-
-    badge = "new · desktop"
-    bw = len(badge) * 6.9 + 30
-    body = f"""
-<defs>{GRAD_DEFS}
-<clipPath id="pv"><rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="12"/></clipPath>
-<linearGradient id="topline" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{accent}" stop-opacity="0"/><stop offset=".5" stop-color="{accent}"/><stop offset="1" stop-color="{accent}" stop-opacity="0"/>
-<animateTransform attributeName="gradientTransform" type="translate" values="-1 0;1 0" dur="4s" repeatCount="indefinite"/></linearGradient>
-<linearGradient id="is" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{accent}"/><stop offset="1" stop-color="{PINK}"/></linearGradient>
-<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="50"/></filter>
-{''.join(defs)}
-</defs>
-<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="15.5" fill="{BG}" stroke="{BORDER}"/>
-<circle cx="200" cy="40" r="90" fill="{accent}" fill-opacity=".12" filter="url(#blur)"/>
-<rect x="16" y=".5" width="{W - 32}" height="1.5" fill="url(#topline)"/>
-
-<rect x="24" y="24" width="44" height="44" rx="11" fill="{accent}" fill-opacity=".16" stroke="{accent}" stroke-opacity=".45"/>
-{koboyo("gallery", 30, 30, 32, 32, accent)}
-<text x="82" y="44" class="sans" font-size="24" font-weight="800" letter-spacing="-.4" fill="{TEXT}">Image <tspan fill="url(#is)">Studio</tspan></text>
-<text x="82" y="64" class="sans" font-size="13" fill="{MUTED}">A desktop studio for AI images</text>
-<rect x="{gx - 20.5 - bw:.1f}" y="24.5" width="{bw:.0f}" height="22" rx="11" fill="{accent}" fill-opacity=".14" stroke="{accent}" stroke-opacity=".5"/>
-<circle cx="{gx - 6 - bw:.1f}" cy="35.5" r="3.5" fill="{GREEN}"/><circle cx="{gx - 6 - bw:.1f}" cy="35.5" r="3.5" fill="{GREEN}" class="pulse"/>
-<text x="{gx + 3 - bw:.1f}" y="39.5" class="mono" font-size="11" fill="{TEXT}">{badge}</text>
-
-<text x="24" y="110" class="sans" font-size="15" fill="{TEXT}">Make, edit and organise AI images in one native</text>
-<text x="24" y="131" class="sans" font-size="15" fill="{TEXT}">window — <tspan fill="{accent}" font-weight="700">Rust + Tauri</tspan>, no runtime to install.</text>
-<text x="24" y="166" class="mono" font-size="11.5" fill="{MUTED}"><tspan fill="{GREEN}">✓</tspan> any model   <tspan fill="{GREEN}">✓</tspan> local upscaler   <tspan fill="{GREEN}">✓</tspan> cost per image</text>
-<text x="24" y="190" class="mono" font-size="11.5" fill="{accent}">github.com/MohamedWaelBishr/image-studio-desktop ↗</text>
-{''.join(chip_svg)}
-
-<rect x="{gx + .5}" y="{gy + .5}" width="{gw - 1}" height="{gh - 1}" rx="12" fill="{SURFACE}" stroke="{BORDER}"/>
-<g clip-path="url(#pv)">
-  <circle cx="{gx + 18}" cy="{gy + 18}" r="4" fill="#FF5F57"/><circle cx="{gx + 30}" cy="{gy + 18}" r="4" fill="#FEBC2E"/><circle cx="{gx + 42}" cy="{gy + 18}" r="4" fill="#28C840"/>
-  <text x="{gx + 56}" y="{gy + 22}" class="mono" font-size="11" fill="{MUTED}">Image Studio / Gallery</text>
-  <text x="{gx + gw - 16}" y="{gy + 22}" text-anchor="end" class="mono" font-size="11" fill="{accent}">$0.42 today</text>
+    feature_card(
+        "image-studio", "Image Studio — a desktop app for making, editing and organising AI images, with a Rust (Tauri) backend, for macOS and Windows 11",
+        icon="gallery", accent=accent, accent2=PINK, title=("Image ", "Studio"), tagline="A desktop studio for AI images",
+        badge=("new · desktop", GREEN),
+        lines=("Make, edit and organise AI images in one native",
+               f'window — <tspan fill="{accent}" font-weight="700">Rust + Tauri</tspan>, no runtime to install.'),
+        checks=["any model", "local upscaler", "cost per image"],
+        link="github.com/MohamedWaelBishr/image-studio-desktop ↗",
+        chips=["Rust", "Tauri 2", "macOS", "Windows 11", "Real-ESRGAN"],
+        window=("Image Studio / Gallery", "$0.42 today"),
+        panel=f"""
   <rect x="{gx + 16}" y="{gy + 34}" width="{gw - 32}" height="28" rx="8" fill="{BG}" stroke="{BORDER}"/>
   <text x="{gx + 28}" y="{gy + 52}" class="mono" font-size="11" fill="{TEXT}"><tspan fill="{accent}">›</tspan> a lighthouse at dusk, 35mm film<tspan fill="{PINK}" class="blink">▍</tspan></text>
   <text x="{gx + gw - 28}" y="{gy + 52}" text-anchor="end" class="mono" font-size="10.5" fill="{accent}">generate ↵</text>
@@ -743,16 +765,82 @@ def card_image_studio():
   {placeholder}
   {new_img}
   <text x="{gx + 16}" y="{gy + gh - 12}" class="mono" font-size="10.5" fill="{MUTED}">8 images · upscale 4× · LUT Studio</text>
-  <text x="{gx + gw - 16}" y="{gy + gh - 12}" text-anchor="end" class="mono" font-size="10.5" fill="{GREEN}">✓ backed up</text>
-</g>"""
-    css = (
-        ".ph{animation:ph 6s ease infinite}@keyframes ph{0%{opacity:0}6%,48%{opacity:1}56%,100%{opacity:0}}"
-        ".img{animation:img 6s ease infinite}@keyframes img{0%,48%{opacity:0}58%,90%{opacity:1}100%{opacity:0}}"
-        ".bar{transform-box:fill-box;transform-origin:left;animation:bar 6s cubic-bezier(.4,.1,.3,1) infinite}@keyframes bar{0%,6%{transform:scaleX(0)}48%,100%{transform:scaleX(1)}}"
-        ".shim{animation:shim 1.3s linear infinite}@keyframes shim{from{transform:translateX(-90px)}to{transform:translateX(90px)}}"
-        ".beam{animation:beam 2.4s ease-in-out infinite alternate}@keyframes beam{from{opacity:.15}to{opacity:.6}}"
+  <text x="{gx + gw - 16}" y="{gy + gh - 12}" text-anchor="end" class="mono" font-size="10.5" fill="{GREEN}">✓ backed up</text>""",
+        defs="".join(defs),
+        css=(
+            ".ph{animation:ph 6s ease infinite}@keyframes ph{0%{opacity:0}6%,48%{opacity:1}56%,100%{opacity:0}}"
+            ".img{animation:img 6s ease infinite}@keyframes img{0%,48%{opacity:0}58%,90%{opacity:1}100%{opacity:0}}"
+            ".bar{transform-box:fill-box;transform-origin:left;animation:bar 6s cubic-bezier(.4,.1,.3,1) infinite}@keyframes bar{0%,6%{transform:scaleX(0)}48%,100%{transform:scaleX(1)}}"
+            ".shim{animation:shim 1.3s linear infinite}@keyframes shim{from{transform:translateX(-90px)}to{transform:translateX(90px)}}"
+            ".beam{animation:beam 2.4s ease-in-out infinite alternate}@keyframes beam{from{opacity:.15}to{opacity:.6}}"
+        ),
     )
-    write("cards/image-studio.svg", svg(W, H, "Image Studio — a desktop app for making, editing and organising AI images, with a Rust (Tauri) backend, for macOS and Windows 11", body, css))
+
+
+def card_think_saas():
+    """Full-width card: an idea runs through the pipeline stages, then the
+    generated tickets land on the board."""
+    accent = "#818CF8"
+    gx, gy, gw, gh = FX, FY, FPW, FPH
+    stages = ["ideate", "validate", "blueprint", "flow", "tickets"]
+    pw, step, sy = 68, 77, gy + 72  # stage pills
+    out = [
+        f'<rect x="{gx + 16}" y="{gy + 34}" width="{gw - 32}" height="28" rx="8" fill="{BG}" stroke="{BORDER}"/>'
+        f'<text x="{gx + 28}" y="{gy + 52}" class="mono" font-size="11" fill="{TEXT}"><tspan fill="{accent}">›</tspan> a marketplace for local tutors<tspan fill="{PINK}" class="blink">▍</tspan></text>'
+        f'<text x="{gx + gw - 28}" y="{gy + 52}" text-anchor="end" class="mono" font-size="10.5" fill="{accent}">run pipeline ↵</text>'
+    ]
+    for i, name in enumerate(stages):
+        x = gx + 16 + i * step
+        if i:
+            out.append(f'<line x1="{x - step + pw}" y1="{sy + 10}" x2="{x}" y2="{sy + 10}" stroke="{accent}" stroke-opacity=".6" class="flow"/>')
+        out.append(
+            f'<rect x="{x + .5}" y="{sy + .5}" width="{pw - 1}" height="19" rx="9.5" fill="{BG}" stroke="{BORDER}"/>'
+            f'<text x="{x + pw / 2}" y="{sy + 14}" text-anchor="middle" class="mono" font-size="10" fill="{DIM}">{name}</text>'
+            f'<g class="st" style="animation-delay:{i * .45:.2f}s"><rect x="{x + .5}" y="{sy + .5}" width="{pw - 1}" height="19" rx="9.5" fill="{accent}" fill-opacity=".18" stroke="{accent}"/>'
+            f'<text x="{x + pw / 2}" y="{sy + 14}" text-anchor="middle" class="mono" font-size="10" fill="{TEXT}">{name}</text></g>'
+        )
+    kinds = {"EPIC": VIOLET, "STORY": GREEN, "TASK": CYAN, "BUG": "#F87171"}
+    cols = [
+        ("backlog", [("EPIC", "TS-1", "Tutor marketplace"), ("STORY", "TS-14", "Booking calendar")]),
+        ("in sprint", [("STORY", "TS-9", "Tutor profiles"), ("BUG", "TS-31", "Timezone drift")]),
+        ("done", [("TASK", "TS-3", "Auth + roles"), ("TASK", "TS-12", "Stripe payouts")]),
+    ]
+    cw, cgap, ky = 118, 11, gy + 104
+    k = 0
+    for c, (head, tickets) in enumerate(cols):
+        x = gx + 16 + c * (cw + cgap)
+        out.append(f'<text x="{x}" y="{ky + 10}" class="mono" font-size="9.5" fill="{MUTED}">{head.upper()} <tspan fill="{DIM}">{len(tickets)}</tspan></text>')
+        for r, (kind, key, title) in enumerate(tickets):
+            y = ky + 18 + r * 30
+            col = kinds[kind]
+            out.append(
+                f'<g class="tk" style="animation-delay:{2.4 + k * .25:.2f}s">'
+                f'<rect x="{x + .5}" y="{y + .5}" width="{cw - 1}" height="25" rx="5" fill="{BG}" stroke="{BORDER}"/>'
+                f'<rect x="{x + 1}" y="{y + 5}" width="2.5" height="16" rx="1.25" fill="{col}"/>'
+                f'<text x="{x + 9}" y="{y + 10.5}" class="mono" font-size="8" fill="{col}">{kind} <tspan fill="{DIM}">· {key}</tspan></text>'
+                f'<text x="{x + 9}" y="{y + 21}" class="mono" font-size="10" fill="{TEXT}">{esc(title)}</text></g>'
+            )
+            k += 1
+    out.append(
+        f'<text x="{gx + 16}" y="{gy + gh - 12}" class="mono" font-size="10.5" fill="{MUTED}">6 epics · 24 stories · 61 tasks</text>'
+        f'<text x="{gx + gw - 16}" y="{gy + gh - 12}" text-anchor="end" class="mono" font-size="10.5" fill="{GREEN}">✓ sprint 1 planned</text>'
+    )
+    feature_card(
+        "think-saas", "Think SaaS — an AI pipeline that turns a SaaS idea into a validated blueprint, flow maps and sprint-ready tickets",
+        icon="lightbulb", accent=accent, accent2=CYAN, title=("Think ", "SaaS"), tagline="Idea to execution, orchestrated by AI",
+        badge=("private beta", AMBER),
+        lines=("Debate an idea with AI agents, score it on six",
+               f'pillars, then get the <tspan fill="{accent}" font-weight="700">blueprint, flow and tickets</tspan>.'),
+        checks=["agent debate", "kanban + sprints", "MCP IDE handoff"],
+        link="private source · more on the portfolio ↗",
+        chips=["Next.js", "NestJS", "BullMQ", "React Flow", "Postgres"],
+        window=("Think SaaS / Pipeline", "score 82/100"),
+        panel="".join(out),
+        css=(
+            ".st{opacity:0;animation:st 8s ease infinite both}@keyframes st{0%{opacity:0}6%,82%{opacity:1}92%,100%{opacity:0}}"
+            ".tk{opacity:0;animation:tk 8s cubic-bezier(.2,.7,.2,1) infinite both}@keyframes tk{0%{opacity:0;transform:translateY(-6px)}6%,82%{opacity:1;transform:none}92%,100%{opacity:0}}"
+        ),
+    )
 
 
 # ── stack ─────────────────────────────────────────────────────────────────
@@ -953,6 +1041,7 @@ if __name__ == "__main__":
     card_azooz()
     card_raycast()
     card_turbo_select()
+    card_think_saas()
     section_headers()
     about()
     footer()
