@@ -38,16 +38,20 @@
   <a href="https://www.open-gebra.com"><img src="assets/cards/open-gebra.svg" width="100%" alt="Open Gebra — an all-in-one interactive math suite: graphing, geometry, 3D, CAS and AI worksheets in one workspace, no install or account needed (live)" /></a>
 </p>
 
+<p>
+  <a href="https://chronoflow-software.com/"><img src="assets/cards/chronoflow.svg" width="50%" alt="ChronoFlow — visual workflow builder with 40+ node types, real-time collaboration and an auditable execution engine (private source)" /></a><a href="https://mocklyst.vercel.app"><img src="assets/cards/mocklyst.svg" width="50%" alt="Mocklyst — a working mock API endpoint in under 30 seconds (live demo)" /></a>
+</p>
+
 <p align="center">
   <a href="https://github.com/MohamedWaelBishr/image-studio-desktop"><img src="assets/cards/image-studio.svg" width="100%" alt="Image Studio — a desktop app for making, editing and organising AI images, with a Rust (Tauri) backend, local upscaler and cost per image, for macOS and Windows 11 (source)" /></a>
 </p>
 
 <p>
-  <a href="https://chronoflow-software.com/"><img src="assets/cards/chronoflow.svg" width="50%" alt="ChronoFlow — visual workflow builder with 40+ node types, real-time collaboration and an auditable execution engine (private source)" /></a><a href="https://mocklyst.vercel.app"><img src="assets/cards/mocklyst.svg" width="50%" alt="Mocklyst — a working mock API endpoint in under 30 seconds (live demo)" /></a>
+  <a href="https://teacher-toolbox.cloud/"><img src="assets/cards/teacher-toolbox.svg" width="50%" alt="Teacher Toolbox — AI worksheet generator with drag-and-drop builder, KaTeX and DOCX export (live demo)" /></a><a href="https://www.az00z.com/"><img src="assets/cards/azooz-lms.svg" width="50%" alt="Azooz LMS — learning management with React Three Fiber, Framer Motion and Mixpanel (live demo)" /></a>
 </p>
 
-<p>
-  <a href="https://teacher-toolbox.cloud/"><img src="assets/cards/teacher-toolbox.svg" width="50%" alt="Teacher Toolbox — AI worksheet generator with drag-and-drop builder, KaTeX and DOCX export (live demo)" /></a><a href="https://www.az00z.com/"><img src="assets/cards/azooz-lms.svg" width="50%" alt="Azooz LMS — learning management with React Three Fiber, Framer Motion and Mixpanel (live demo)" /></a>
+<p align="center">
+  <a href="https://github.com/MohamedWaelBishr/calenvyx"><img src="assets/cards/calenvyx.svg" width="100%" alt="Calenvyx — a native macOS calendar that merges calendars from several Google accounts into one color-coded Day, Week, Month and Year view, with offline cache and Keychain-stored tokens (source)" /></a>
 </p>
 
 <p>

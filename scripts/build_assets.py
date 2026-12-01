@@ -843,6 +843,83 @@ def card_think_saas():
     )
 
 
+def card_calenvyx():
+    """Full-width card: a week view where each Google account's events merge
+    in, one account at a time."""
+    accent = "#1DB386"
+    gx, gy, gw, gh = FX, FY, FPW, FPH
+    accounts = [("N", "#3B6FE0"), ("G", "#E39B0E"), ("S", "#EF6A2E")]
+    blue, violet, amber, pink, teal, orange = "#3B6FE0", "#7C4DEB", "#E39B0E", "#E5486B", "#14A38B", "#EF6A2E"
+    # (account, day 0-4, start hour, hours, title, colour)
+    events = [
+        *[(0, d, 9, .5, "", violet) for d in range(5)],
+        (0, 0, 10, 1, "Q4 roadmap", blue), (0, 0, 15, 1, "Client sync", blue), (0, 1, 12.5, 1, "1:1 Jordan", blue),
+        (0, 3, 13, 2, "Offsite", blue), (0, 1, 14, 1, "Sprint plan", violet), (0, 4, 11, 1, "Demo day", violet),
+        (1, 0, 13, 1, "Lunch w/ Dad", pink), (1, 2, 14.5, 1, "Dentist", amber), (1, 4, 14, 1, "Yoga", teal),
+        (2, 1, 11, 1, "Design crit", orange), (2, 2, 10.5, 1.5, "Workshop", orange),
+    ]
+    cx0, top, row = gx + 46, gy + 54, 20
+    cw = (gx + gw - 16 - cx0) / 5
+    out = []
+    for i, (letter, col) in enumerate(accounts):
+        ax = gx + 128 + i * 18
+        out.append(
+            f'<circle cx="{ax}" cy="{gy + 18}" r="7" fill="{col}" fill-opacity=".25"/>'
+            f'<circle cx="{ax}" cy="{gy + 18}" r="7" fill="{col}" class="acc" style="animation-delay:{i * .9:.1f}s"/>'
+            f'<text x="{ax}" y="{gy + 21}" text-anchor="middle" class="sans" font-size="8.5" font-weight="700" fill="#FFFFFF">{letter}</text>'
+        )
+    out.append(f'<rect x="{cx0 + cw:.1f}" y="{top - 22}" width="{cw:.1f}" height="{7 * row + 22}" fill="{accent}" fill-opacity=".06"/>')
+    for d, (name, num) in enumerate([("MON", 30), ("TUE", 1), ("WED", 2), ("THU", 3), ("FRI", 4)]):
+        mid = cx0 + cw * (d + .5)
+        if d == 1:
+            out.append(f'<circle cx="{mid + 15:.1f}" cy="{gy + 41}" r="7.5" fill="{accent}"/>')
+        out.append(
+            f'<text x="{mid - 4:.1f}" y="{gy + 44.5}" text-anchor="middle" class="mono" font-size="9" fill="{accent if d == 1 else MUTED}">{name}</text>'
+            f'<text x="{mid + 15:.1f}" y="{gy + 44.5}" text-anchor="middle" class="sans" font-size="9.5" font-weight="700" fill="{TEXT}">{num}</text>'
+        )
+        if d:
+            out.append(f'<line x1="{cx0 + cw * d:.1f}" y1="{top}" x2="{cx0 + cw * d:.1f}" y2="{top + 7 * row}" stroke="{BORDER}" stroke-opacity=".7"/>')
+    for i, label in enumerate(["9", "10", "11", "12", "1", "2", "3"]):
+        y = top + i * row
+        out.append(
+            f'<line x1="{cx0}" y1="{y}" x2="{gx + gw - 16}" y2="{y}" stroke="{BORDER}" stroke-opacity=".7"/>'
+            f'<text x="{cx0 - 6}" y="{y + 3}" text-anchor="end" class="mono" font-size="8.5" fill="{DIM}">{label}</text>'
+        )
+    for a in range(len(accounts)):
+        group = []
+        for acc, d, start, hours, title, col in events:
+            if acc != a:
+                continue
+            x, y = cx0 + d * cw + 2, top + (start - 9) * row + 1
+            h = hours * row - 2
+            group.append(
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw - 4:.1f}" height="{h:.1f}" rx="3" fill="{col}" fill-opacity=".24"/>'
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="2.5" height="{h:.1f}" rx="1.25" fill="{col}"/>'
+                + (f'<text x="{x + 6:.1f}" y="{y + 11:.1f}" class="sans" font-size="8.5" font-weight="600" fill="{TEXT}">{esc(title)}</text>' if title else "")
+            )
+        out.append(f'<g class="acc" style="animation-delay:{a * .9:.1f}s">{"".join(group)}</g>')
+    ny = top + (10 + 40 / 60 - 9) * row
+    out.append(
+        f'<line x1="{cx0 + cw:.1f}" y1="{ny:.1f}" x2="{cx0 + 2 * cw:.1f}" y2="{ny:.1f}" stroke="#E5484D" stroke-width="1.5"/>'
+        f'<circle cx="{cx0 + cw:.1f}" cy="{ny:.1f}" r="3" fill="#E5484D"/><circle cx="{cx0 + cw:.1f}" cy="{ny:.1f}" r="3" fill="#E5484D" class="pulse"/>'
+        f'<text x="{gx + 16}" y="{gy + gh - 12}" class="mono" font-size="10.5" fill="{MUTED}">3 accounts · 6 calendars · 1 view</text>'
+        f'<text x="{gx + gw - 16}" y="{gy + gh - 12}" text-anchor="end" class="mono" font-size="10.5" fill="{GREEN}">✓ works offline</text>'
+    )
+    feature_card(
+        "calenvyx", "Calenvyx — a native macOS calendar that merges calendars from several Google accounts into one color-coded view",
+        icon="calendar", accent=accent, accent2="#6EE7B7", title=("Calen", "vyx"), tagline="All your Google calendars in one view",
+        badge=("open source · macOS", VIOLET),
+        lines=("Every Google account, merged into one color-coded",
+               f'Day / Week / Month / Year view — <tspan fill="{accent}" font-weight="700">native, no server</tspan>.'),
+        checks=["Keychain tokens", "offline cache", "native reminders"],
+        link="github.com/MohamedWaelBishr/calenvyx ↗",
+        chips=["Rust", "Tauri 2", "React 19", "SQLite", "Google OAuth"],
+        window=("Calenvyx", "synced just now"),
+        panel="".join(out),
+        css=".acc{opacity:0;animation:acc 8s ease infinite both}@keyframes acc{0%{opacity:0;transform:translateY(3px)}6%,85%{opacity:1;transform:none}95%,100%{opacity:0}}",
+    )
+
+
 # ── stack ─────────────────────────────────────────────────────────────────
 VENDOR = OUT / "vendor"
 
@@ -1042,6 +1119,7 @@ if __name__ == "__main__":
     card_raycast()
     card_turbo_select()
     card_think_saas()
+    card_calenvyx()
     section_headers()
     about()
     footer()
