@@ -38,6 +38,10 @@
   <a href="https://www.open-gebra.com"><img src="assets/cards/open-gebra.svg" width="100%" alt="Open Gebra — an all-in-one interactive math suite: graphing, geometry, 3D, CAS and AI worksheets in one workspace, no install or account needed (live)" /></a>
 </p>
 
+<p align="center">
+  <a href="https://skyfall-rivers.vercel.app/"><img src="assets/cards/skyfall-rivers.svg" width="100%" alt="SKYFALL: Rivers Above the Clouds — an endless first-person kayaking game built with Three.js, where each waterfall on the River of Time leads to a new age (play in browser)" /></a>
+</p>
+
 <p>
   <a href="https://chronoflow-software.com/"><img src="assets/cards/chronoflow.svg" width="50%" alt="ChronoFlow — visual workflow builder with 40+ node types, real-time collaboration and an auditable execution engine (private source)" /></a><a href="https://mocklyst.vercel.app"><img src="assets/cards/mocklyst.svg" width="50%" alt="Mocklyst — a working mock API endpoint in under 30 seconds (live demo)" /></a>
 </p>

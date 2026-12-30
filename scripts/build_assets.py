@@ -8,6 +8,7 @@ Constraints these files are written against (GitHub serves them through <img>):
   - CSS @keyframes and SMIL both animate; prefers-reduced-motion is honoured
   - text widths vary by OS, so reveals are whole-line or over-sized clips
 """
+import base64
 import math
 import re
 import urllib.request
@@ -920,6 +921,82 @@ def card_calenvyx():
     )
 
 
+def card_skyfall():
+    """Full-width card: real frames of the game's River of Time, all shot from the
+    same spot. Each age opens as a circle growing out of the kayak, as in the game.
+
+    A frame's label sits inside its clipped group, so picture and text always
+    change together. Reduced motion hides the ages and leaves the first frame."""
+    accent = "#FF7A3D"
+    gx, gy, gw, gh = FX, FY, FPW, FPH
+    top, ih = gy + 36, gh - 36
+    frames = [  # (file, age 1-8, name in the game)
+        ("1-first-forest", 1, "The First Forest"), ("3-atlantis", 3, "Atlantis"), ("4-blossom-kingdom", 4, "The Blossom Kingdom"),
+        ("6-megacity", 6, "The Megacity"), ("8-last-moment", 8, "The Last Moment"),
+    ]
+    slot, grow = 3.4, 1.1  # seconds per age, and how long the circle takes to open
+    total = slot * len(frames)
+    bx, by, far = gx + gw / 2, top + ih * .69, 250  # tip of the bow; far reaches past every corner
+
+    def scene(i):
+        _, age, name = frames[i]
+        w = len(name) * 6.7 + 20
+        dots = "".join(
+            f'<circle cx="{gx + gw - 88 + n * 10}" cy="{gy + gh - 19}" r="{3 if n + 1 == age else 2}" fill="{accent if n + 1 == age else "#FFFFFF"}" fill-opacity="{1 if n + 1 == age else .5}"/>'
+            for n in range(8)
+        )
+        return (
+            f'<use href="#drawn"/><use href="#f{i}"/>'
+            f'<rect x="{gx + 12}" y="{gy + gh - 30}" width="{w:.0f}" height="22" rx="11" fill="{BG}" fill-opacity=".78"/>'
+            f'<text x="{gx + 12 + w / 2:.1f}" y="{gy + gh - 15}" text-anchor="middle" class="mono" font-size="11" fill="{TEXT}">{esc(name)}</text>'
+            f'<rect x="{gx + gw - 98}" y="{gy + gh - 30}" width="90" height="22" rx="11" fill="{BG}" fill-opacity=".78"/>{dots}'
+        )
+
+    images, ages = [], []
+    clips = [f'<clipPath id="view"><rect x="{gx}" y="{top}" width="{gw}" height="{ih}"/></clipPath>']  # keeps the rim off the title bar
+    for i, (name, _, _) in enumerate(frames):
+        data = base64.b64encode((VENDOR / "skyfall" / f"{name}.webp").read_bytes()).decode()
+        images.append(f'<image id="f{i}" x="{gx}" y="{top}" width="{gw}" height="{ih}" preserveAspectRatio="xMidYMid slice" href="data:image/webp;base64,{data}"/>')
+    # the last step opens the first age again, so the loop has no jump
+    for step in range(1, len(frames) + 1):
+        end = step * slot / total
+        start = end - grow / total
+        times = f"0;{start:.4f};{end:.4f}" + ("" if end == 1 else ";1")
+        vals = f"0;0;{far}" + ("" if end == 1 else f";{far}")
+        splines = "0 0 1 1;.5 0 .3 1" + ("" if end == 1 else ";0 0 1 1")
+        anim = (
+            f'<animate attributeName="r" values="{vals}" keyTimes="{times}" calcMode="spline" keySplines="{splines}" '
+            f'dur="{total:.1f}s" repeatCount="indefinite"/>'
+        )
+        clips.append(f'<clipPath id="a{step}"><circle cx="{bx:.0f}" cy="{by:.0f}" r="0">{anim}</circle></clipPath>')
+        ages.append(
+            f'<g class="age"><g clip-path="url(#a{step})">{scene(step % len(frames))}</g>'
+            f'<g clip-path="url(#view)"><circle cx="{bx:.0f}" cy="{by:.0f}" r="0" stroke="#FFE3C2" stroke-opacity=".85" stroke-width="2.5">{anim}</circle></g></g>'
+        )
+    # drawn stand-in under every frame, seen only where a viewer refuses embedded pictures
+    sea = top + ih * .56
+    drawn = (
+        f'<g id="drawn"><rect x="{gx}" y="{top}" width="{gw}" height="{ih}" fill="#B9C8C4"/>'
+        f'<path d="M{gx + 200} {sea:.0f}l32-92 18 60 14-46 28 78z" fill="#6F8481"/>'
+        f'<rect x="{gx}" y="{sea:.0f}" width="{gw}" height="{ih}" fill="#1F7F6E"/>'
+        f'<path d="M{bx:.0f} {by:.0f}l56 {gy + gh - by:.0f}h-112z" fill="{accent}"/></g>'
+    )
+    feature_card(
+        "skyfall-rivers", "SKYFALL: Rivers Above the Clouds — an endless first-person kayaking game in the browser, where each waterfall on the River of Time leads to a new age",
+        icon="kayak", accent=accent, accent2="#FFC46B", title=("SKY", "FALL"), tagline="Rivers Above the Clouds",
+        badge=("live · play in browser", GREEN),
+        lines=("An endless first-person kayaking game. Ride the",
+               f'<tspan fill="{accent}" font-weight="700">River of Time</tspan>: each waterfall leads to a new age.'),
+        checks=["no install", "8 ages", "12 creature species"],
+        link="skyfall-rivers.vercel.app ↗",
+        chips=["Three.js", "TypeScript", "WebGL 2", "GLSL", "Web Audio"],
+        window=("SKYFALL", "River of Time"),
+        defs=drawn + "".join(images + clips),
+        panel=scene(0) + "".join(ages),
+        css="@media (prefers-reduced-motion:reduce){.age{display:none}}",
+    )
+
+
 # ── stack ─────────────────────────────────────────────────────────────────
 VENDOR = OUT / "vendor"
 
@@ -1120,6 +1197,7 @@ if __name__ == "__main__":
     card_turbo_select()
     card_think_saas()
     card_calenvyx()
+    card_skyfall()
     section_headers()
     about()
     footer()
