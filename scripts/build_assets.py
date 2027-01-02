@@ -955,8 +955,7 @@ def card_skyfall():
     images, ages = [], []
     clips = [f'<clipPath id="view"><rect x="{gx}" y="{top}" width="{gw}" height="{ih}"/></clipPath>']  # keeps the rim off the title bar
     for i, (name, _, _) in enumerate(frames):
-        data = base64.b64encode((VENDOR / "skyfall" / f"{name}.webp").read_bytes()).decode()
-        images.append(f'<image id="f{i}" x="{gx}" y="{top}" width="{gw}" height="{ih}" preserveAspectRatio="xMidYMid slice" href="data:image/webp;base64,{data}"/>')
+        images.append(picture(f"f{i}", f"skyfall/{name}.webp", gx, top, gw, ih))
     # the last step opens the first age again, so the loop has no jump
     for step in range(1, len(frames) + 1):
         end = step * slot / total
@@ -997,6 +996,64 @@ def card_skyfall():
     )
 
 
+def card_crownfall():
+    """Full-width card: three cards on the game's own table, each turning over to
+    show a second monster and back. The faces are captured from the live game.
+
+    At rest the first three faces are up, so reduced motion shows them still."""
+    accent = "#E0B052"
+    gx, gy, gw, gh = FX, FY, FPW, FPH
+    top, ih = gy + 36, gh - 36
+    pairs = [("solvyr", "glacier-kraken"), ("nymora", "infernal-lion"), ("vexil", "ashen-phoenix")]
+    w, h, gap = 102, 143, 14
+    x0, y0 = gx + (gw - 3 * w - 2 * gap) / 2, top + (ih - h) / 2
+    defs, out = [picture("table", "crownfall/table.webp", gx, top, gw, ih)], []
+    defs.append(
+        f'<radialGradient id="shade"><stop offset=".35" stop-color="{BG}" stop-opacity="0"/><stop offset="1" stop-color="{BG}" stop-opacity=".45"/></radialGradient>'
+        f'<clipPath id="edge"><rect width="{w}" height="{h}" rx="4.5"/></clipPath>'
+        + picture("back", "crownfall/back.webp", 0, 0, w, h)
+    )
+    # the plain shapes under the pictures are seen only where a viewer refuses embedded pictures
+    out.append(
+        f'<rect x="{gx}" y="{top}" width="{gw}" height="{ih}" fill="#0B2A22"/><use href="#table"/>'
+        f'<rect x="{gx}" y="{top}" width="{gw}" height="{ih}" fill="url(#shade)"/>'
+    )
+    for i, names in enumerate(pairs):
+        layers = ""
+        for cls, pid, paper in (("fa", names[0], "#EADFC4"), ("fb", names[1], "#EADFC4"), ("bk", "back", "#14463A")):
+            if pid != "back":
+                defs.append(picture(pid, f"crownfall/{pid}.webp", 0, 0, w, h))
+            layers += (
+                f'<g class="{cls}" style="animation-delay:{i * .16:.2f}s"><rect y="5" width="{w}" height="{h}" rx="6" fill="#000000" fill-opacity=".45"/><g clip-path="url(#edge)">'
+                f'<rect width="{w}" height="{h}" fill="{paper}"/><use href="#{pid}"/></g></g>'
+            )
+        out.append(
+            f'<g transform="translate({x0 + i * (w + gap):.1f} {y0:.1f})"><rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="4" fill="#000000" fill-opacity=".25" stroke="#C8994A" stroke-opacity=".7"/>{layers}'
+            f'<rect x="-1.5" y="-1.5" width="{w + 3}" height="{h + 3}" rx="6" stroke="#FFD66B" stroke-width="2.5" class="lit" style="animation-delay:{i * .16:.2f}s"/></g>'
+        )
+    feature_card(
+        "crownfall", "Crownfall — a fantasy card duel in the browser with 60 cards and 8 champions, where monsters can be summoned, fused and evolved",
+        icon="crown", accent=accent, accent2="#FFE9B0", title=("Crown", "fall"), tagline="A card duel under a total eclipse",
+        badge=("live · play in browser", GREEN),
+        lines=("Summon, fuse and evolve monsters in a duel against",
+               f'the computer, with <tspan fill="{accent}" font-weight="700">60 cards and 8 champions</tspan>.'),
+        checks=["no account", "deck builder", "short lessons"],
+        link="crownfall-sage.vercel.app ↗",
+        chips=["Three.js", "React 19", "TypeScript", "Zustand", "GLSL"],
+        window=("Crownfall", "8000 LP"),
+        defs="".join(defs),
+        panel="".join(out),
+        # a turn is four quarter-steps: face closes, back opens, back closes, other face opens
+        css=".fa,.fb,.bk{transform-box:fill-box;transform-origin:center;animation:12s ease-in-out infinite}"
+            ".fb,.bk{transform:scaleX(0)}.lit{opacity:0;animation:lit 12s ease-in-out infinite}"
+            ".fa{animation-name:fa}.fb{animation-name:fb}.bk{animation-name:bk}"
+            "@keyframes fa{0%,38%{transform:scaleX(1)}41%,97%{transform:scaleX(0)}100%{transform:scaleX(1)}}"
+            "@keyframes bk{0%,41%{transform:scaleX(0)}44%,47%{transform:scaleX(1)}50%,88%{transform:scaleX(0)}91%,94%{transform:scaleX(1)}97%,100%{transform:scaleX(0)}}"
+            "@keyframes fb{0%,50%{transform:scaleX(0)}53%,85%{transform:scaleX(1)}88%,100%{transform:scaleX(0)}}"
+            "@keyframes lit{0%{opacity:.9}8%,52%{opacity:0}54%{opacity:.9}62%,99%{opacity:0}100%{opacity:.9}}",
+    )
+
+
 # ── stack ─────────────────────────────────────────────────────────────────
 VENDOR = OUT / "vendor"
 
@@ -1015,6 +1072,12 @@ def koboyo(slug, x, y, w, h, color, extra=""):
     vb = re.search(r'viewBox="([^"]+)"', src).group(1)
     inner = src[src.index(">", src.index("<svg")) + 1 : src.rindex("</svg>")]
     return f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="{vb}" fill="{color}"{extra}>{inner}</svg>'
+
+
+def picture(pid, file, x, y, w, h):
+    """A picture from assets/vendor, embedded so the card needs no other request."""
+    data = base64.b64encode((VENDOR / file).read_bytes()).decode()
+    return f'<image id="{pid}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" href="data:image/webp;base64,{data}"/>'
 
 
 def skillicons(row, ids):
@@ -1198,6 +1261,7 @@ if __name__ == "__main__":
     card_think_saas()
     card_calenvyx()
     card_skyfall()
+    card_crownfall()
     section_headers()
     about()
     footer()

@@ -47,6 +47,10 @@
 </p>
 
 <p align="center">
+  <a href="https://crownfall-sage.vercel.app/"><img src="assets/cards/crownfall.svg" width="100%" alt="Crownfall — a fantasy card duel against the computer, with 60 cards, 8 champions, fusion, evolution and a deck builder, made with Three.js and React (play in browser)" /></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/MohamedWaelBishr/image-studio-desktop"><img src="assets/cards/image-studio.svg" width="100%" alt="Image Studio — a desktop app for making, editing and organising AI images, with a Rust (Tauri) backend, local upscaler and cost per image, for macOS and Windows 11 (source)" /></a>
 </p>
 
